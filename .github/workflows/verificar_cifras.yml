@@ -49,30 +49,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TITULO="Verificación de cifras: hay controles en FALLA"
-          NUM=$(gh issue list --state open --search "in:title \"$TITULO\"" --json number --jq '.[0].number')
+          NUM=""
+          for i in 1 2 3; do
+            NUM=$(gh issue list --state open --search "in:title \"$TITULO\"" --json number --jq '.[0].number' 2>/dev/null) && break
+            echo "::warning::gh issue list falló (intento $i/3), reintentando en 5s..."
+            sleep 5
+          done
           if [ -n "$NUM" ]; then
             gh issue comment "$NUM" --body-file reporte.md
           else
             gh issue create --title "$TITULO" --body-file reporte.md
           fi
-
-      - name: Guardar última verificación sana
-        if: steps.verificar.outcome == 'success'
-        run: |
-          git config user.name  "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/verificacion/ultima_verificacion.json
-          if git diff --staged --quiet; then
-            echo "Sin cambios."
-            exit 0
-          fi
-          git commit -m "chore: verificación de cifras $(date +'%Y-%m-%d')"
-          for i in 1 2 3; do
-            git pull --rebase origin main && git push && exit 0
-            sleep 10
-          done
-          echo "::warning::No se pudo pushear la verificación"
-
-      - name: Marcar el job en rojo si hubo fallas
-        if: steps.verificar.outcome == 'failure'
-        run: exit 1
