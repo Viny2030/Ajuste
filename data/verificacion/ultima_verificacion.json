@@ -2,7 +2,7 @@
   "deflactor": {
     "factor": 5.901577,
     "tc_promedio_base": 295.212324,
-    "tc_promedio_comp": 1460.982357,
+    "tc_promedio_comp": 1461.652753,
     "ultimo_mes_ipc": "2026-10"
   },
   "total_nominal": {
@@ -10,5 +10,5 @@
     "valor": 168043841775973.0
   },
   "normativa_total": 113,
-  "fecha": "2026-11-30"
+  "fecha": "2026-12-01"
 }
