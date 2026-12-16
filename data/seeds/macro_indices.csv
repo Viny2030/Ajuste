@@ -57,6 +57,7 @@ fecha,indicador,valor,fuente
 2026-08-31,IPC_variacion_mensual,1.7,argentinadatos.com
 2026-09-30,IPC_variacion_mensual,1.9,argentinadatos.com
 2026-10-31,IPC_variacion_mensual,2.2,argentinadatos.com
+2026-11-30,IPC_variacion_mensual,1.5,argentinadatos.com
 2022-01-03,TC_mayorista_bcra,103.04,BCRA v4.0
 2022-01-04,TC_mayorista_bcra,103.08,BCRA v4.0
 2022-01-05,TC_mayorista_bcra,103.15,BCRA v4.0
@@ -1238,6 +1239,25 @@ fecha,indicador,valor,fuente
 2026-11-11,TC_mayorista_bcra,1547.9128,BCRA v4.0
 2026-11-12,TC_mayorista_bcra,1544.432,BCRA v4.0
 2026-11-13,TC_mayorista_bcra,1547.0336,BCRA v4.0
+2026-11-16,TC_mayorista_bcra,1549.6732,BCRA v4.0
+2026-11-17,TC_mayorista_bcra,1552.2627,BCRA v4.0
+2026-11-18,TC_mayorista_bcra,1558.2427,BCRA v4.0
+2026-11-19,TC_mayorista_bcra,1562.9893,BCRA v4.0
+2026-11-20,TC_mayorista_bcra,1575.9572,BCRA v4.0
+2026-11-24,TC_mayorista_bcra,1592.0227,BCRA v4.0
+2026-11-25,TC_mayorista_bcra,1608.6204,BCRA v4.0
+2026-11-26,TC_mayorista_bcra,1600.6872,BCRA v4.0
+2026-11-27,TC_mayorista_bcra,1600.8752,BCRA v4.0
+2026-11-30,TC_mayorista_bcra,1608.4695,BCRA v4.0
+2026-12-01,TC_mayorista_bcra,1619.2463,BCRA v4.0
+2026-12-02,TC_mayorista_bcra,1617.5855,BCRA v4.0
+2026-12-03,TC_mayorista_bcra,1618.8328,BCRA v4.0
+2026-12-04,TC_mayorista_bcra,1619.0835,BCRA v4.0
+2026-12-09,TC_mayorista_bcra,1624.4364,BCRA v4.0
+2026-12-10,TC_mayorista_bcra,1628.0915,BCRA v4.0
+2026-12-11,TC_mayorista_bcra,1629.1393,BCRA v4.0
+2026-12-14,TC_mayorista_bcra,1629.4082,BCRA v4.0
+2026-12-15,TC_mayorista_bcra,1627.9758,BCRA v4.0
 2022-01-01,TC_oficial_venta,108.0,argentinadatos.com
 2022-01-02,TC_oficial_venta,108.0,argentinadatos.com
 2022-01-03,TC_oficial_venta,108.0,argentinadatos.com
@@ -2957,7 +2977,7 @@ fecha,indicador,valor,fuente
 2026-09-13,TC_oficial_venta,1530.0,argentinadatos.com
 2026-09-14,TC_oficial_venta,1530.0,argentinadatos.com
 2026-09-15,TC_oficial_venta,1530.0,argentinadatos.com
-2026-09-16,TC_oficial_venta,1530.0,argentinadatos.com
+2026-09-16,TC_oficial_venta,1535.0,argentinadatos.com
 2026-09-17,TC_oficial_venta,1535.0,argentinadatos.com
 2026-09-18,TC_oficial_venta,1535.0,argentinadatos.com
 2026-09-19,TC_oficial_venta,1535.0,argentinadatos.com
@@ -2965,47 +2985,47 @@ fecha,indicador,valor,fuente
 2026-09-21,TC_oficial_venta,1535.0,argentinadatos.com
 2026-09-22,TC_oficial_venta,1535.0,argentinadatos.com
 2026-09-23,TC_oficial_venta,1535.0,argentinadatos.com
-2026-09-24,TC_oficial_venta,1535.0,argentinadatos.com
-2026-09-25,TC_oficial_venta,1540.0,argentinadatos.com
+2026-09-24,TC_oficial_venta,1540.0,argentinadatos.com
+2026-09-25,TC_oficial_venta,1545.0,argentinadatos.com
 2026-09-26,TC_oficial_venta,1545.0,argentinadatos.com
 2026-09-27,TC_oficial_venta,1545.0,argentinadatos.com
 2026-09-28,TC_oficial_venta,1545.0,argentinadatos.com
 2026-09-29,TC_oficial_venta,1545.0,argentinadatos.com
-2026-09-30,TC_oficial_venta,1545.0,argentinadatos.com
-2026-10-01,TC_oficial_venta,1540.0,argentinadatos.com
-2026-10-02,TC_oficial_venta,1545.0,argentinadatos.com
+2026-09-30,TC_oficial_venta,1540.0,argentinadatos.com
+2026-10-01,TC_oficial_venta,1545.0,argentinadatos.com
+2026-10-02,TC_oficial_venta,1540.0,argentinadatos.com
 2026-10-03,TC_oficial_venta,1540.0,argentinadatos.com
 2026-10-04,TC_oficial_venta,1540.0,argentinadatos.com
 2026-10-05,TC_oficial_venta,1540.0,argentinadatos.com
 2026-10-06,TC_oficial_venta,1540.0,argentinadatos.com
 2026-10-07,TC_oficial_venta,1540.0,argentinadatos.com
 2026-10-08,TC_oficial_venta,1540.0,argentinadatos.com
-2026-10-09,TC_oficial_venta,1540.0,argentinadatos.com
+2026-10-09,TC_oficial_venta,1535.0,argentinadatos.com
 2026-10-10,TC_oficial_venta,1535.0,argentinadatos.com
 2026-10-11,TC_oficial_venta,1535.0,argentinadatos.com
 2026-10-12,TC_oficial_venta,1535.0,argentinadatos.com
 2026-10-13,TC_oficial_venta,1535.0,argentinadatos.com
 2026-10-14,TC_oficial_venta,1535.0,argentinadatos.com
-2026-10-15,TC_oficial_venta,1535.0,argentinadatos.com
-2026-10-16,TC_oficial_venta,1530.0,argentinadatos.com
+2026-10-15,TC_oficial_venta,1530.0,argentinadatos.com
+2026-10-16,TC_oficial_venta,1535.0,argentinadatos.com
 2026-10-17,TC_oficial_venta,1535.0,argentinadatos.com
 2026-10-18,TC_oficial_venta,1535.0,argentinadatos.com
-2026-10-19,TC_oficial_venta,1535.0,argentinadatos.com
-2026-10-20,TC_oficial_venta,1540.0,argentinadatos.com
+2026-10-19,TC_oficial_venta,1540.0,argentinadatos.com
+2026-10-20,TC_oficial_venta,1545.0,argentinadatos.com
 2026-10-21,TC_oficial_venta,1545.0,argentinadatos.com
-2026-10-22,TC_oficial_venta,1545.0,argentinadatos.com
+2026-10-22,TC_oficial_venta,1550.0,argentinadatos.com
 2026-10-23,TC_oficial_venta,1550.0,argentinadatos.com
 2026-10-24,TC_oficial_venta,1550.0,argentinadatos.com
 2026-10-25,TC_oficial_venta,1550.0,argentinadatos.com
-2026-10-26,TC_oficial_venta,1550.0,argentinadatos.com
+2026-10-26,TC_oficial_venta,1560.0,argentinadatos.com
 2026-10-27,TC_oficial_venta,1560.0,argentinadatos.com
 2026-10-28,TC_oficial_venta,1560.0,argentinadatos.com
 2026-10-29,TC_oficial_venta,1560.0,argentinadatos.com
 2026-10-30,TC_oficial_venta,1560.0,argentinadatos.com
 2026-10-31,TC_oficial_venta,1560.0,argentinadatos.com
 2026-11-01,TC_oficial_venta,1560.0,argentinadatos.com
-2026-11-02,TC_oficial_venta,1560.0,argentinadatos.com
-2026-11-03,TC_oficial_venta,1565.0,argentinadatos.com
+2026-11-02,TC_oficial_venta,1565.0,argentinadatos.com
+2026-11-03,TC_oficial_venta,1570.0,argentinadatos.com
 2026-11-04,TC_oficial_venta,1570.0,argentinadatos.com
 2026-11-05,TC_oficial_venta,1570.0,argentinadatos.com
 2026-11-06,TC_oficial_venta,1570.0,argentinadatos.com
@@ -3018,4 +3038,34 @@ fecha,indicador,valor,fuente
 2026-11-13,TC_oficial_venta,1570.0,argentinadatos.com
 2026-11-14,TC_oficial_venta,1570.0,argentinadatos.com
 2026-11-15,TC_oficial_venta,1570.0,argentinadatos.com
-2026-11-16,TC_oficial_venta,1570.0,argentinadatos.com
+2026-11-16,TC_oficial_venta,1575.0,argentinadatos.com
+2026-11-17,TC_oficial_venta,1575.0,argentinadatos.com
+2026-11-18,TC_oficial_venta,1580.0,argentinadatos.com
+2026-11-19,TC_oficial_venta,1585.0,argentinadatos.com
+2026-11-20,TC_oficial_venta,1600.0,argentinadatos.com
+2026-11-21,TC_oficial_venta,1600.0,argentinadatos.com
+2026-11-22,TC_oficial_venta,1600.0,argentinadatos.com
+2026-11-23,TC_oficial_venta,1600.0,argentinadatos.com
+2026-11-24,TC_oficial_venta,1615.0,argentinadatos.com
+2026-11-25,TC_oficial_venta,1630.0,argentinadatos.com
+2026-11-26,TC_oficial_venta,1625.0,argentinadatos.com
+2026-11-27,TC_oficial_venta,1625.0,argentinadatos.com
+2026-11-28,TC_oficial_venta,1625.0,argentinadatos.com
+2026-11-29,TC_oficial_venta,1625.0,argentinadatos.com
+2026-11-30,TC_oficial_venta,1630.0,argentinadatos.com
+2026-12-01,TC_oficial_venta,1645.0,argentinadatos.com
+2026-12-02,TC_oficial_venta,1645.0,argentinadatos.com
+2026-12-03,TC_oficial_venta,1645.0,argentinadatos.com
+2026-12-04,TC_oficial_venta,1645.0,argentinadatos.com
+2026-12-05,TC_oficial_venta,1645.0,argentinadatos.com
+2026-12-06,TC_oficial_venta,1645.0,argentinadatos.com
+2026-12-07,TC_oficial_venta,1645.0,argentinadatos.com
+2026-12-08,TC_oficial_venta,1645.0,argentinadatos.com
+2026-12-09,TC_oficial_venta,1650.0,argentinadatos.com
+2026-12-10,TC_oficial_venta,1650.0,argentinadatos.com
+2026-12-11,TC_oficial_venta,1655.0,argentinadatos.com
+2026-12-12,TC_oficial_venta,1655.0,argentinadatos.com
+2026-12-13,TC_oficial_venta,1655.0,argentinadatos.com
+2026-12-14,TC_oficial_venta,1655.0,argentinadatos.com
+2026-12-15,TC_oficial_venta,1655.0,argentinadatos.com
+2026-12-16,TC_oficial_venta,1650.0,argentinadatos.com
