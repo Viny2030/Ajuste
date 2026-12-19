@@ -13,8 +13,8 @@ Queries disponibles:
   7. Ajuste real por ministerio y programas especiales (pesos constantes y USD)
 
 Nota de unidades:
-  - presupuesto_base 2023: pesos nominales
-  - presupuesto_base 2024/2025/2026: millones de pesos → se normalizan × 1.000.000
+  - presupuesto_base: pesos nominales en todos los ejercicios
+    (scripts/actualizar_presupuesto.py convierte los millones de MECON al cargar)
   - modificaciones: siempre en pesos nominales
 
 Uso:
@@ -115,12 +115,27 @@ def _get_deflactor(deflactor, fecha_str):
     return deflactor[prev[-1]] if prev else 1.0
 
 
+def _sumar_por_fecha(df, claves, tc_diario, deflactor) -> pd.DataFrame:
+    """Suma por `claves` un df con una fila por clave y fecha_boletin, llevando
+    cada DA a pesos constantes y USD con los valores de SU fecha."""
+    defl = df["fecha_boletin"].map(lambda f: _get_deflactor(deflactor, str(f)))
+    tc   = df["fecha_boletin"].map(lambda f: _get_tc(tc_diario, str(f))).astype(float)
+    montos = ["reduccion", "aumento", "neto"]
+    for c in montos:
+        df[f"{c}_cte"], df[f"{c}_usd"] = df[c] / defl, df[c] / tc
+    columnas = [c + s for s in ("", "_cte", "_usd") for c in montos]
+    # sin TC para alguna fecha, el total en USD queda n/d en vez de incompleto
+    return df.groupby(claves, dropna=False)[columnas].agg(lambda x: x.sum(skipna=False)).reset_index()
+
+
 # ── Query 1 ───────────────────────────────────────────────────────────────────
 
 def q1_recortes_por_jurisdiccion(exportar: bool = False) -> pd.DataFrame:
+    # Las DA escriben '01' y el presupuesto '1'. La descripción se une ya agrupada:
+    # contra la tabla entera, cada modificación se sumaba una vez por partida.
     sql = """
         SELECT
-            m.jurisdiccion_id,
+            LTRIM(m.jurisdiccion_id, '0') AS jurisdiccion_id,
             MAX(p.jurisdiccion_desc)      AS jurisdiccion,
             COUNT(DISTINCT m.norma_id)    AS cant_normas,
             COUNT(1)                      AS cant_partidas,
@@ -128,9 +143,12 @@ def q1_recortes_por_jurisdiccion(exportar: bool = False) -> pd.DataFrame:
             ROUND(SUM(m.aumento), 2)      AS total_aumento,
             ROUND(SUM(m.monto_neto), 2)   AS neto
         FROM modificaciones m
-        LEFT JOIN presupuesto_base p ON p.jurisdiccion_id = m.jurisdiccion_id
+        LEFT JOIN (
+            SELECT jurisdiccion_id, MAX(jurisdiccion_desc) AS jurisdiccion_desc
+            FROM presupuesto_base GROUP BY jurisdiccion_id
+        ) p ON p.jurisdiccion_id = LTRIM(m.jurisdiccion_id, '0')
         WHERE m.jurisdiccion_id IS NOT NULL
-        GROUP BY m.jurisdiccion_id
+        GROUP BY LTRIM(m.jurisdiccion_id, '0')
         ORDER BY total_reduccion DESC
     """
     df = pd.read_sql(text(sql), engine)
@@ -199,22 +217,28 @@ def q2_evolucion_mensual(exportar: bool = False) -> pd.DataFrame:
 # ── Query 3 ───────────────────────────────────────────────────────────────────
 
 def q3_original_vs_modificado(exportar: bool = False) -> pd.DataFrame:
+    # Las dos tablas se agrupan por jurisdicción y ejercicio antes de unirlas: si
+    # no, las modificaciones se suman una vez por partida.
     sql = """
         SELECT
-            pb.jurisdiccion_id, MAX(pb.jurisdiccion_desc) AS jurisdiccion, pb.ejercicio,
-            ROUND(SUM(CASE WHEN pb.ejercicio IN (2024,2025,2026) THEN pb.monto_original*1000000 ELSE pb.monto_original END),2) AS presupuesto_original,
-            ROUND(SUM(CASE WHEN pb.ejercicio IN (2024,2025,2026) THEN pb.monto_vigente*1000000  ELSE pb.monto_vigente  END),2) AS presupuesto_vigente,
-            ROUND(SUM(COALESCE(mods.total_reduccion,0)),2) AS reduccion_da,
-            ROUND(SUM(COALESCE(mods.total_aumento,  0)),2) AS aumento_da
-        FROM presupuesto_base pb
+            pb.jurisdiccion_id, pb.jurisdiccion, pb.ejercicio,
+            ROUND(pb.original, 2)                     AS presupuesto_original,
+            ROUND(pb.vigente,  2)                     AS presupuesto_vigente,
+            ROUND(COALESCE(mods.total_reduccion,0),2) AS reduccion_da,
+            ROUND(COALESCE(mods.total_aumento,  0),2) AS aumento_da
+        FROM (
+            SELECT jurisdiccion_id, ejercicio, MAX(jurisdiccion_desc) AS jurisdiccion,
+                   SUM(monto_original) AS original, SUM(monto_vigente) AS vigente
+            FROM presupuesto_base GROUP BY jurisdiccion_id, ejercicio
+        ) pb
         LEFT JOIN (
-            SELECT jurisdiccion_id,
-                   ROUND(SUM(reduccion),2) AS total_reduccion,
-                   ROUND(SUM(aumento),  2) AS total_aumento
+            SELECT LTRIM(jurisdiccion_id, '0')                   AS jurisdiccion_id,
+                   CAST(STRFTIME('%Y', fecha_boletin) AS INTEGER) AS ejercicio,
+                   SUM(reduccion) AS total_reduccion,
+                   SUM(aumento)   AS total_aumento
             FROM modificaciones WHERE jurisdiccion_id IS NOT NULL
-            GROUP BY jurisdiccion_id
-        ) mods ON mods.jurisdiccion_id = pb.jurisdiccion_id
-        GROUP BY pb.jurisdiccion_id, pb.ejercicio
+            GROUP BY 1, 2
+        ) mods ON mods.jurisdiccion_id = pb.jurisdiccion_id AND mods.ejercicio = pb.ejercicio
         ORDER BY pb.ejercicio, reduccion_da DESC
     """
     df = pd.read_sql(text(sql), engine)
@@ -222,7 +246,7 @@ def q3_original_vs_modificado(exportar: bool = False) -> pd.DataFrame:
 
     print("\n" + "="*97)
     print("QUERY 3 — Presupuesto original vs modificado por jurisdicción")
-    print("          (presupuesto_base normalizado a pesos nominales)")
+    print("          (pesos nominales)")
     print("="*97)
 
     for ejercicio, grupo in df.groupby("ejercicio"):
@@ -241,7 +265,7 @@ def q3_original_vs_modificado(exportar: bool = False) -> pd.DataFrame:
         print(f"  {'TOT':>4}  {'':34}  {_fmt(tot_o):>13}  {_fmt(tot_r):>13}  {_fmt(tot_a):>13}  {(tot_a-tot_r)/tot_o*100 if tot_o else 0:+.1f}%")
 
     print("\n"+"="*97)
-    print("  Nota: reducción/aumento DA no está desagregada por ejercicio — ver query 2 para el total real.")
+    print("  Nota: cada DA se cuenta en el ejercicio de su publicación en el Boletín Oficial.")
     print("="*97)
 
     if exportar: _exportar(df, "q3_original_vs_modificado")
@@ -253,9 +277,9 @@ def q3_original_vs_modificado(exportar: bool = False) -> pd.DataFrame:
 def q4_ejecucion_2026_jgm(exportar: bool = False) -> pd.DataFrame:
     sql = """
         SELECT pb.programa_id, MAX(pb.programa_desc) AS programa, MAX(pb.inciso_desc) AS inciso_principal,
-               ROUND(SUM(pb.monto_original),2) AS presupuestado_mm,
-               ROUND(SUM(pb.monto_vigente), 2) AS vigente_mm,
-               ROUND(SUM(pb.monto_vigente)-SUM(pb.monto_original),2) AS variacion_mm
+               ROUND(SUM(pb.monto_original)/1000000,2) AS presupuestado_mm,
+               ROUND(SUM(pb.monto_vigente)/1000000, 2) AS vigente_mm,
+               ROUND((SUM(pb.monto_vigente)-SUM(pb.monto_original))/1000000,2) AS variacion_mm
         FROM presupuesto_base pb
         WHERE pb.ejercicio=2026 AND pb.jurisdiccion_id='25'
         GROUP BY pb.programa_id ORDER BY presupuestado_mm DESC
@@ -298,7 +322,7 @@ def q5_recortes_jgm_por_entidad(exportar: bool = False) -> pd.DataFrame:
                ROUND(SUM(m.monto_neto),2) AS neto
         FROM modificaciones m
         LEFT JOIN presupuesto_base pb ON pb.id=m.partida_id
-        WHERE m.jurisdiccion_id='25' AND (pb.ejercicio=2026 OR m.partida_id IS NULL)
+        WHERE m.jurisdiccion_id='25' AND STRFTIME('%Y', m.fecha_boletin)='2026'
         GROUP BY COALESCE(pb.entidad_id,'?'), COALESCE(pb.entidad_desc,'Sin partida')
         ORDER BY total_reduccion DESC
     """
@@ -306,7 +330,7 @@ def q5_recortes_jgm_por_entidad(exportar: bool = False) -> pd.DataFrame:
 
     sql_base = """
         SELECT entidad_id, MAX(entidad_desc) AS entidad_desc,
-               ROUND(SUM(monto_original)*1000000,2) AS presup_original_2026
+               ROUND(SUM(monto_original),2) AS presup_original_2026
         FROM presupuesto_base WHERE ejercicio=2026 AND jurisdiccion_id='25'
         GROUP BY entidad_id
     """
@@ -412,55 +436,51 @@ def q7_ajuste_real(exportar: bool = False) -> pd.DataFrame:
 
     # ── 1. Por ministerio ─────────────────────────────────────────────────────
     sql_min = """
-        SELECT m.jurisdiccion_id,
-               MAX(m.fecha_boletin) AS fecha_boletin,
-               COALESCE(MAX(pb.jurisdiccion_desc), m.jurisdiccion_id) AS jur_desc,
-               ROUND(SUM(m.reduccion),  2) AS reduccion,
-               ROUND(SUM(m.aumento),    2) AS aumento,
-               ROUND(SUM(m.monto_neto), 2) AS neto
+        SELECT LTRIM(m.jurisdiccion_id, '0') AS jurisdiccion_id, m.fecha_boletin,
+               SUM(m.reduccion) AS reduccion, SUM(m.aumento) AS aumento, SUM(m.monto_neto) AS neto
         FROM modificaciones m
-        LEFT JOIN presupuesto_base pb ON pb.jurisdiccion_id = m.jurisdiccion_id
         WHERE m.jurisdiccion_id IS NOT NULL AND m.fecha_boletin IS NOT NULL
-        GROUP BY m.jurisdiccion_id
-        ORDER BY SUM(m.monto_neto) DESC
+        GROUP BY LTRIM(m.jurisdiccion_id, '0'), m.fecha_boletin
     """
-    df_min = pd.read_sql(text(sql_min), engine)
+    nombres = pd.read_sql(text("""
+        SELECT jurisdiccion_id, MAX(jurisdiccion_desc) AS jur_desc
+        FROM presupuesto_base GROUP BY jurisdiccion_id
+    """), engine).set_index("jurisdiccion_id")["jur_desc"]
+    df_min = _sumar_por_fecha(pd.read_sql(text(sql_min), engine), ["jurisdiccion_id"], tc_diario, deflactor)
+    df_min.insert(1, "jur_desc", df_min["jurisdiccion_id"].map(nombres).fillna(df_min["jurisdiccion_id"]))
+    df_min = df_min.sort_values("neto", ascending=False, ignore_index=True)
 
     print(f"\n{'─'*110}")
     print("  1. RESUMEN POR MINISTERIO")
     print(f"  {'Jur':<5}  {'Descripción':<42}  {'Neto nominal':>14}  {'Neto $ cte':>14}  {'Neto USD':>13}")
     print(f"  {'─'*100}")
 
-    tot_nom = tot_cte = tot_usd = 0.0
     for _, r in df_min.iterrows():
-        tc   = _get_tc(tc_diario, str(r['fecha_boletin']))   or 1
-        defl = _get_deflactor(deflactor, str(r['fecha_boletin'])) or 1
-        neto_cte = r['neto'] / defl
-        neto_usd = r['neto'] / tc
-        tot_nom += r['neto']; tot_cte += neto_cte; tot_usd += neto_usd
         print(f"  {str(r['jurisdiccion_id']):<5}  {str(r['jur_desc'])[:42]:<42}  "
-              f"{_fmt(r['neto']):>14}  {_fmt(neto_cte):>14}  {_usd(neto_usd):>13}")
+              f"{_fmt(r['neto']):>14}  {_fmt(r['neto_cte']):>14}  {_usd(r['neto_usd']):>13}")
     print(f"  {'─'*100}")
-    print(f"  {'TOT':<5}  {'':42}  {_fmt(tot_nom):>14}  {_fmt(tot_cte):>14}  {_usd(tot_usd):>13}")
+    print(f"  {'TOT':<5}  {'':42}  {_fmt(df_min['neto'].sum()):>14}  {_fmt(df_min['neto_cte'].sum()):>14}  {_usd(df_min['neto_usd'].sum(skipna=False)):>13}")
 
     # ── 2. Top 5 programas por ministerio ─────────────────────────────────────
     sql_prog = """
-        SELECT m.jurisdiccion_id,
-               COALESCE(MAX(pb2.jurisdiccion_desc), m.jurisdiccion_id) AS jur_desc,
-               COALESCE(pb.programa_id, m.programa_id)                 AS programa_id,
-               COALESCE(MAX(pb.programa_desc), m.programa_id)          AS prog_desc,
-               MAX(m.fecha_boletin)       AS fecha_boletin,
-               ROUND(SUM(m.reduccion),  2) AS reduccion,
-               ROUND(SUM(m.aumento),    2) AS aumento,
-               ROUND(SUM(m.monto_neto), 2) AS neto
+        SELECT LTRIM(m.jurisdiccion_id, '0') AS jurisdiccion_id,
+               COALESCE(pb.programa_id, m.programa_id) AS programa_id,
+               MAX(pb.programa_desc) AS prog_desc, m.fecha_boletin,
+               SUM(m.reduccion) AS reduccion, SUM(m.aumento) AS aumento, SUM(m.monto_neto) AS neto
         FROM modificaciones m
-        LEFT JOIN presupuesto_base pb  ON pb.id = m.partida_id
-        LEFT JOIN presupuesto_base pb2 ON pb2.jurisdiccion_id = m.jurisdiccion_id
-        WHERE m.fecha_boletin IS NOT NULL
-        GROUP BY m.jurisdiccion_id, COALESCE(pb.programa_id, m.programa_id)
-        ORDER BY m.jurisdiccion_id, SUM(m.monto_neto) DESC
+        LEFT JOIN presupuesto_base pb ON pb.id = m.partida_id
+        WHERE m.jurisdiccion_id IS NOT NULL AND m.fecha_boletin IS NOT NULL
+        GROUP BY LTRIM(m.jurisdiccion_id, '0'), COALESCE(pb.programa_id, m.programa_id), m.fecha_boletin
     """
-    df_prog = pd.read_sql(text(sql_prog), engine)
+    filas_prog = pd.read_sql(text(sql_prog), engine)
+    # el mismo código puede cambiar de nombre entre ejercicios: se muestra el último
+    desc_prog = (filas_prog.dropna(subset=["prog_desc"]).sort_values("fecha_boletin")
+                 .groupby(["jurisdiccion_id", "programa_id"])["prog_desc"].last())
+    df_prog = _sumar_por_fecha(filas_prog, ["jurisdiccion_id", "programa_id"], tc_diario, deflactor)
+    df_prog = df_prog.join(desc_prog, on=["jurisdiccion_id", "programa_id"])
+    df_prog["prog_desc"] = df_prog["prog_desc"].fillna(df_prog["programa_id"])
+    df_prog["jur_desc"] = df_prog["jurisdiccion_id"].map(nombres).fillna(df_prog["jurisdiccion_id"])
+    df_prog = df_prog.sort_values(["jurisdiccion_id", "neto"], ascending=[True, False])
 
     print(f"\n{'─'*110}")
     print("  2. TOP 5 PROGRAMAS POR MINISTERIO")
@@ -470,10 +490,8 @@ def q7_ajuste_real(exportar: bool = False) -> pd.DataFrame:
     for jur_id, grupo in df_prog.groupby('jurisdiccion_id'):
         print(f"\n  ── {str(grupo['jur_desc'].iloc[0])[:70]}")
         for _, r in grupo.head(5).iterrows():
-            tc   = _get_tc(tc_diario, str(r['fecha_boletin']))   or 1
-            defl = _get_deflactor(deflactor, str(r['fecha_boletin'])) or 1
             print(f"  {str(jur_id):<5}  {str(r['programa_id']):<5}  {str(r['prog_desc'])[:40]:<40}  "
-                  f"{_fmt(r['neto']):>14}  {_fmt(r['neto']/defl):>14}  {_usd(r['neto']/tc):>13}")
+                  f"{_fmt(r['neto']):>14}  {_fmt(r['neto_cte']):>14}  {_usd(r['neto_usd']):>13}")
 
     # ── 3. Tablas especiales ──────────────────────────────────────────────────
     print(f"\n\n{'='*110}")
@@ -497,31 +515,31 @@ def q7_ajuste_real(exportar: bool = False) -> pd.DataFrame:
 
     for titulo, where in especiales:
         sql_esp = f"""
-            SELECT MAX(m.fecha_boletin)        AS fecha_boletin,
-                   ROUND(SUM(m.reduccion),  2) AS reduccion,
-                   ROUND(SUM(m.aumento),    2) AS aumento,
-                   ROUND(SUM(m.monto_neto), 2) AS neto
+            SELECT m.fecha_boletin, SUM(m.reduccion) AS reduccion,
+                   SUM(m.aumento) AS aumento, SUM(m.monto_neto) AS neto
             FROM modificaciones m
             LEFT JOIN presupuesto_base pb ON pb.id = m.partida_id
             WHERE m.fecha_boletin IS NOT NULL AND ({where})
+            GROUP BY m.fecha_boletin
         """
         df_esp = pd.read_sql(text(sql_esp), engine)
 
-        if df_esp.empty or df_esp['neto'].isna().all() or df_esp['fecha_boletin'].isna().all():
+        if df_esp.empty:
             print(f"\n  ── {titulo}: sin datos")
             continue
 
-        r    = df_esp.iloc[0]
-        tc   = _get_tc(tc_diario, str(r['fecha_boletin']))   or 1
-        defl = _get_deflactor(deflactor, str(r['fecha_boletin'])) or 1
+        r = _sumar_por_fecha(df_esp.assign(todo=1), ["todo"], tc_diario, deflactor).iloc[0]
 
         print(f"\n  {'─'*108}")
         print(f"  {titulo}")
         print(f"  {'':22}  {'Reducción':>14}  {'Aumento':>14}  {'Neto':>14}")
         print(f"  {'─'*68}")
         print(f"  {'Nominal':<22}  {_fmt(r['reduccion']):>14}  {_fmt(r['aumento']):>14}  {_fmt(r['neto']):>14}")
-        print(f"  {'$ constantes dic-23':<22}  {_fmt(r['reduccion']/defl):>14}  {_fmt(r['aumento']/defl):>14}  {_fmt(r['neto']/defl):>14}")
-        print(f"  {'USD (TC día DA)':<22}  {_usd(r['reduccion']/tc):>14}  {_usd(r['aumento']/tc):>14}  {_usd(r['neto']/tc):>14}")
+        print(f"  {'$ constantes dic-23':<22}  {_fmt(r['reduccion_cte']):>14}  {_fmt(r['aumento_cte']):>14}  {_fmt(r['neto_cte']):>14}")
+        print(f"  {'USD (TC día DA)':<22}  {_usd(r['reduccion_usd']):>14}  {_usd(r['aumento_usd']):>14}  {_usd(r['neto_usd']):>14}")
+        if "inciso_id" in where:
+            print("  ⚠ No usar como dato: las DA no informan el inciso. Se toma el de una sola partida")
+            print("    vinculada y se le asigna el monto completo de la modificación.")
 
     print("\n"+"="*110)
     print("  Pesos constantes: base dic-2023 = 100  |  IPC fuente: argentinadatos.com")
