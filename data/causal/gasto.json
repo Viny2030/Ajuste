@@ -1,0 +1,310 @@
+{
+ "dag": {
+  "nodos": [
+   {
+    "id": "ritmo",
+    "observado": true,
+    "descripcion": "Ritmo de ejecución hasta el mes anterior"
+   },
+   {
+    "id": "programa",
+    "observado": true,
+    "descripcion": "Tamaño, composición y época del año"
+   },
+   {
+    "id": "prioridad",
+    "observado": false,
+    "descripcion": "Importancia política del programa"
+   },
+   {
+    "id": "plan_cancelado",
+    "observado": false,
+    "descripcion": "El organismo ya decidió no hacer esa tarea"
+   },
+   {
+    "id": "caja",
+    "observado": false,
+    "descripcion": "Cuotas de pago que fija Hacienda"
+   },
+   {
+    "id": "recorte",
+    "observado": true,
+    "descripcion": "Baja del crédito vigente (tratamiento)"
+   },
+   {
+    "id": "gasto",
+    "observado": true,
+    "descripcion": "Gasto devengado posterior (resultado)"
+   }
+  ],
+  "aristas": [
+   {
+    "origen": "ritmo",
+    "destino": "recorte",
+    "motivo": "Se le saca al que viene gastando poco"
+   },
+   {
+    "origen": "ritmo",
+    "destino": "gasto",
+    "motivo": "El que viene gastando poco sigue así"
+   },
+   {
+    "origen": "programa",
+    "destino": "recorte",
+    "motivo": "Los sueldos casi no se recortan"
+   },
+   {
+    "origen": "programa",
+    "destino": "gasto",
+    "motivo": "Cada tipo de gasto tiene su calendario"
+   },
+   {
+    "origen": "programa",
+    "destino": "ritmo",
+    "motivo": "Idem"
+   },
+   {
+    "origen": "prioridad",
+    "destino": "recorte",
+    "motivo": "Se recorta lo menos prioritario"
+   },
+   {
+    "origen": "prioridad",
+    "destino": "gasto",
+    "motivo": "Se demora lo menos prioritario, con o sin recorte"
+   },
+   {
+    "origen": "plan_cancelado",
+    "destino": "recorte",
+    "motivo": "Se libera el crédito de lo que no se va a hacer"
+   },
+   {
+    "origen": "plan_cancelado",
+    "destino": "gasto",
+    "motivo": "Lo que no se hace no se gasta, con o sin recorte"
+   },
+   {
+    "origen": "caja",
+    "destino": "ritmo",
+    "motivo": "La cuota limita el gasto"
+   },
+   {
+    "origen": "caja",
+    "destino": "gasto",
+    "motivo": "La cuota limita el gasto, con o sin recorte"
+   },
+   {
+    "origen": "recorte",
+    "destino": "gasto",
+    "motivo": "Sin crédito no se puede comprometer gasto"
+   }
+  ]
+ },
+ "muestra": {
+  "anios": [
+   2022,
+   2023,
+   2024,
+   2025
+  ],
+  "recortes": 436,
+  "comparaciones": 8139,
+  "recorte_mediano": 0.08924,
+  "ritmo_mediano": {
+   "recortados": 0.2143,
+   "comparables": 0.3255
+  },
+  "ejecucion_final_mediana": {
+   "recortados": 0.9152,
+   "comparables": 0.9439
+  }
+ },
+ "G1_resto_del_anio": {
+  "sin_ajustar": {
+   "casos": 8575,
+   "recortados": 436,
+   "programas": 796,
+   "perdida": 0.991,
+   "error_estandar": 0.1006,
+   "ic95": [
+    0.7939,
+    1.188
+   ]
+  },
+  "efecto": {
+   "casos": 8441,
+   "recortados": 428,
+   "programas": 777,
+   "perdida": 0.742,
+   "error_estandar": 0.1085,
+   "ic95": [
+    0.5294,
+    0.9546
+   ]
+  },
+  "sin_recortes_futuros": {
+   "casos": 7467,
+   "recortados": 428,
+   "programas": 777,
+   "perdida": 0.9006,
+   "error_estandar": 0.118,
+   "ic95": [
+    0.6694,
+    1.132
+   ]
+  },
+  "sorteo": {
+   "repeticiones": 1000,
+   "semilla": 42,
+   "media_nula": -0.002368,
+   "p": 0.000999
+  },
+  "control_falso": {
+   "casos": 5698,
+   "recortados": 302,
+   "programas": 727,
+   "perdida": 0.2369,
+   "error_estandar": 0.02694,
+   "ic95": [
+    0.1841,
+    0.2897
+   ]
+  },
+  "sin_un_anio": [
+   0.615,
+   0.9421
+  ],
+  "sin_una_jurisdiccion": [
+   0.699,
+   0.8306
+  ],
+  "cumple": {
+   "ic_principal": true,
+   "sorteo": true,
+   "control_falso": false,
+   "sin_un_anio": true,
+   "sin_una_jurisdiccion": true
+  },
+  "fallan": [
+   "control_falso"
+  ],
+  "veredicto": "no concluyente"
+ },
+ "G2_tres_meses": {
+  "sin_ajustar": {
+   "casos": 7704,
+   "recortados": 398,
+   "programas": 794,
+   "perdida": 0.3542,
+   "error_estandar": 0.03381,
+   "ic95": [
+    0.2879,
+    0.4205
+   ]
+  },
+  "efecto": {
+   "casos": 7593,
+   "recortados": 392,
+   "programas": 776,
+   "perdida": 0.248,
+   "error_estandar": 0.03608,
+   "ic95": [
+    0.1773,
+    0.3187
+   ]
+  },
+  "sin_recortes_futuros": {
+   "casos": 6619,
+   "recortados": 392,
+   "programas": 769,
+   "perdida": 0.3032,
+   "error_estandar": 0.0391,
+   "ic95": [
+    0.2265,
+    0.3798
+   ]
+  },
+  "sorteo": {
+   "repeticiones": 1000,
+   "semilla": 42,
+   "media_nula": -0.000652,
+   "p": 0.000999
+  },
+  "control_falso": {
+   "casos": 5698,
+   "recortados": 302,
+   "programas": 727,
+   "perdida": 0.2369,
+   "error_estandar": 0.02694,
+   "ic95": [
+    0.1841,
+    0.2897
+   ]
+  },
+  "sin_un_anio": [
+   0.2043,
+   0.3228
+  ],
+  "sin_una_jurisdiccion": [
+   0.228,
+   0.2817
+  ],
+  "cumple": {
+   "ic_principal": true,
+   "sorteo": true,
+   "control_falso": false,
+   "sin_un_anio": true,
+   "sin_una_jurisdiccion": true
+  },
+  "fallan": [
+   "control_falso"
+  ],
+  "veredicto": "no concluyente"
+ },
+ "exploratorio_por_mes": {
+  "antes": {
+   "casos": 4850,
+   "recortados": 266,
+   "programas": 726,
+   "perdida": 0.07555,
+   "error_estandar": 0.009357,
+   "ic95": [
+    0.05721,
+    0.09389
+   ]
+  },
+  "despues": {
+   "casos": 4850,
+   "recortados": 266,
+   "programas": 726,
+   "perdida": 0.12,
+   "error_estandar": 0.01286,
+   "ic95": [
+    0.09482,
+    0.1452
+   ]
+  },
+  "cambio_tres_meses": {
+   "casos": 4850,
+   "recortados": 266,
+   "programas": 726,
+   "perdida": 0.04448,
+   "error_estandar": 0.01469,
+   "ic95": [
+    0.01569,
+    0.07327
+   ]
+  },
+  "cambio_resto_del_anio": {
+   "casos": 4850,
+   "recortados": 266,
+   "programas": 726,
+   "perdida": 0.06124,
+   "error_estandar": 0.01645,
+   "ic95": [
+    0.029,
+    0.09348
+   ]
+  }
+ }
+}
