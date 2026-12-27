@@ -428,7 +428,7 @@ body { font-family: 'DM Sans', sans-serif; background: var(--gray); color: var(-
 
         <p>The main technical limitations are:</p>
         <ul style="padding-left:20px;color:#444;font-size:14px;line-height:2;">
-          <li>The CPI factor is computed with INDEC data and may use a fallback if the BCRA API is unavailable.</li>
+          <li>The CPI factor is computed with INDEC data: it comes through the BCRA API and, if that fails, through the Time Series API (datos.gob.ar).</li>
           <li>The official USD exchange rate may show "N/D" (not available) if the BCRA API is down — in that case an approximate reference value is used.</li>
           <li>Programs with an original 2023 budget below $100M are excluded from the analysis to avoid statistical distortions.</li>
           <li>Programs with a real change above +500% or below -99.5% are filtered out as data outliers.</li>
@@ -799,7 +799,7 @@ total_orig = Σ(monto_original) over all programs in the sector
           </div>
           <div class="step">
             <div class="step-num">2</div>
-            <div class="step-content"><strong>CPI and exchange rate:</strong> They are queried in real time from the BCRA public API every time the dashboard loads. If the API is down, the system uses fallback values computed from INDEC data.</div>
+            <div class="step-content"><strong>CPI and exchange rate:</strong> They are queried in real time from the BCRA public API every time the dashboard loads. If the BCRA does not respond, CPI is taken from the datos.gob.ar Time Series API (INDEC national series) and, if that also fails, from a backup file. When both respond, the site compares the two sources month by month and the dashboard flags differences above 0.1 points.</div>
           </div>
           <div class="step">
             <div class="step-num">3</div>
@@ -908,7 +908,7 @@ total_orig = Σ(monto_original) over all programs in the sector
   <h3>Connections</h3>
   <ul><li><strong>← used by Mapa</strong>: Link and live status. The daily cross-validation reads the result of Ajuste's own figure audit.</li></ul>
   <h3>Official sources</h3>
-  <ul><li>Open Budget / MECON</li><li>Official Gazette (DA & DNU)</li><li>Central Bank (CPI & FX)</li></ul>
+  <ul><li>Open Budget / MECON</li><li>Official Gazette (DA & DNU)</li><li>Central Bank (CPI & FX)</li><li>Time Series API, datos.gob.ar (INDEC CPI: cross-check and backup)</li></ul>
   <p style="font-size:.85em">Every connection in detail, and how figures are cross-checked between sites: <a href="https://mapa.ecosistematransparencia.com.ar/en/manual#conexiones" target="_blank" rel="noopener">mapa.ecosistematransparencia.com.ar/en/manual#conexiones</a></p>
 </div>
 

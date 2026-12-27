@@ -428,7 +428,7 @@ body { font-family: 'DM Sans', sans-serif; background: var(--gray); color: var(-
 
         <p>Las principales limitaciones técnicas son:</p>
         <ul style="padding-left:20px;color:#444;font-size:14px;line-height:2;">
-          <li>El factor IPC se calcula con datos INDEC y puede usar fallback si la API BCRA no está disponible.</li>
+          <li>El factor IPC se calcula con datos INDEC: llegan por la API del BCRA y, si no responde, por la API Series de Tiempo (datos.gob.ar).</li>
           <li>El tipo de cambio USD oficial puede mostrar "N/D" si la API BCRA está caída — en ese caso se usa un valor de referencia aproximado.</li>
           <li>Los programas con presupuesto original menor a $100M en 2023 se excluyen del análisis para evitar distorsiones estadísticas.</li>
           <li>Programas con variación real mayor a +500% o menor a -99.5% se filtran como outliers de datos.</li>
@@ -799,7 +799,7 @@ total_orig = Σ(monto_original) para todos los programas del sector
           </div>
           <div class="step">
             <div class="step-num">2</div>
-            <div class="step-content"><strong>IPC y TC:</strong> Se consultan en tiempo real desde la API pública del BCRA cada vez que se carga el dashboard. Si la API está caída, el sistema usa valores de fallback calculados con datos INDEC.</div>
+            <div class="step-content"><strong>IPC y TC:</strong> Se consultan en tiempo real desde la API pública del BCRA cada vez que se carga el dashboard. Si el BCRA no responde, el IPC se toma de la API Series de Tiempo de datos.gob.ar (serie nacional del INDEC) y, si tampoco responde, de un archivo de respaldo. Cuando ambas responden, el sitio compara mes a mes las dos fuentes y el tablero avisa si difieren en más de 0,1 puntos.</div>
           </div>
           <div class="step">
             <div class="step-num">3</div>
@@ -908,7 +908,7 @@ total_orig = Σ(monto_original) para todos los programas del sector
   <h3>Conexiones</h3>
   <ul><li><strong>← lo usa Mapa</strong>: Enlace y estado en vivo. La validación cruzada diaria lee el resultado de la auditoría de cifras de Ajuste.</li></ul>
   <h3>Fuentes oficiales</h3>
-  <ul><li>Presupuesto Abierto / MECON</li><li>Boletín Oficial (DA y DNU)</li><li>BCRA (IPC y tipo de cambio)</li></ul>
+  <ul><li>Presupuesto Abierto / MECON</li><li>Boletín Oficial (DA y DNU)</li><li>BCRA (IPC y tipo de cambio)</li><li>Series de Tiempo, datos.gob.ar (IPC del INDEC: control y respaldo)</li></ul>
   <p style="font-size:.85em">Detalle de todas las conexiones y de cómo se verifican las cifras entre sitios: <a href="https://mapa.ecosistematransparencia.com.ar/manual#conexiones" target="_blank" rel="noopener">mapa.ecosistematransparencia.com.ar/manual#conexiones</a></p>
 </div>
 
