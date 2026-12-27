@@ -254,6 +254,8 @@ select, input[type=text] { padding: 5px 10px; border: 1px solid #e0e0da; border-
       <div class="filters">
         <select id="rjur" onchange="renderRanking()"><option value="">todas las jurisdicciones</option></select>
         <select id="rn" onchange="renderRanking()"><option value="10">top 10</option><option value="20" selected>top 20</option><option value="50">top 50</option></select>
+        <label style="font-size:12px;display:inline-flex;gap:4px;align-items:center;" title="Caídas nominales de más del 90 %: suelen ser programas cerrados o trasladados a otro código, no un recorte de ese tamaño"><input type="checkbox" id="rrev" onchange="renderRanking()"> incluir posibles reclasificaciones ⚠</label>
+        <span id="rrev-nota" style="font-size:12px;color:#888;"></span>
       </div>
       <div class="legend">
         <span><span class="legend-dot" style="background:#3478C8"></span>① nominal</span>
@@ -829,7 +831,11 @@ async function renderLicuacion(){
 function renderRanking(){
   const jur=document.getElementById('rjur').value;
   const n=parseInt(document.getElementById('rn').value);
-  let d=D.filter(x=>!jur||x.jurisdiccion===jur).sort((a,b)=>a.variacion_real_pct-b.variacion_real_pct).slice(0,n);
+  const enJur=D.filter(x=>!jur||x.jurisdiccion===jur);
+  const conRev=document.getElementById('rrev').checked;
+  const ocultos=conRev?0:enJur.filter(x=>x.revisar_reclasificacion).length;
+  document.getElementById('rrev-nota').textContent=ocultos?ocultos+' ocultos; siguen en «detalle de partidas»':'';
+  let d=enJur.filter(x=>conRev||!x.revisar_reclasificacion).sort((a,b)=>a.variacion_real_pct-b.variacion_real_pct).slice(0,n);
   document.getElementById('rwrap').style.height=(d.length*38+80)+'px';
   const labs=d.map(x=>{const s=(x.revisar_reclasificacion?'⚠ ':'')+(x.programa_desc||x.programa_id);return s.length>55?s.slice(0,55)+'…':s;});
   if(cRI)cRI.destroy();
