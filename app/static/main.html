@@ -969,6 +969,8 @@ async function init(){
     if(D.length>=500)document.getElementById('kpi-total-sub').textContent='los 500 con mayor caída real';
     document.getElementById('kpi-ipc').textContent=(root.factor_ipc_acumulado||0).toFixed(2)+'×';
     if(root.deflactor&&root.deflactor.ultimo_mes_ipc)document.getElementById('kpi-ipc-sub').textContent='precios promedio · IPC hasta '+root.deflactor.ultimo_mes_ipc;
+    const ctl=root.deflactor&&root.deflactor.control_ipc;
+    if(ctl){const el=document.getElementById('kpi-ipc-sub');el.textContent+=ctl.coincide?' · ✓ coincide con INDEC':' · ⚠ difiere del INDEC';el.title='Control con Series de Tiempo (datos.gob.ar): '+ctl.meses_comparados+' meses, '+ctl.desde+' a '+ctl.hasta+(ctl.diferencia_maxima_pp?'; diferencia máxima '+ctl.diferencia_maxima_pp+' puntos en '+ctl.mes_diferencia_maxima+'.':'; sin diferencias.');}
     document.getElementById('last-update').textContent=new Date(root.servidor_tiempo).toLocaleString('es-AR');
     if(root.version)document.getElementById('app-version').textContent='MAP v'+root.version;
     // Variación real del gasto TOTAL (ponderada por monto), no el promedio simple
