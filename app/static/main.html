@@ -195,6 +195,21 @@ select, input[type=text] { padding: 5px 10px; border: 1px solid #e0e0da; border-
 .indic-fuente{font-size:10px;color:#bbb;margin-top:8px;font-style:italic;}
 .indic-nota{font-size:11px;color:#888;background:#fffbf0;border:1px solid #fdebd0;border-radius:6px;padding:10px 14px;margin-bottom:16px;}
 </style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* celular */
+@media (max-width:680px){
+  .header{flex-wrap:wrap;padding:12px}
+  .main{padding:12px}
+  .grid2{grid-template-columns:minmax(0,1fr)}
+  .card{min-width:0;overflow-x:auto}
+  select,input[type=text],input[type=search]{max-width:100%}
+  .main table{display:block;overflow-x:auto}
+  body .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body .resumen-kpi-grid{grid-template-columns:minmax(0,1fr)}
+  .kpi{min-width:0;overflow-wrap:anywhere}
+}
+</style>
 </head>
 <body>
 <div id="frescura-ficha" data-api="/api/frescura" style="padding:0 1rem"></div>
