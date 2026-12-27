@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "ultima_actualizacion": "2026-12-15T09:12:53.137949+00:00",
+    "ultima_actualizacion": "2026-12-27T21:21:01.603545+00:00",
     "periodo_base": "Diciembre 2023 (inicio gestión Milei)",
     "ultimo_dato_disponible": "Anuario 2024 (DEIS) / Informe 2024 (SNIC)",
     "proxima_revision": "Anuario DEIS 2025 / SNIC 2025 (sin fecha de publicación)",
@@ -11,7 +11,7 @@
     "cambios_detectados": {
       "deis_publicaciones": true,
       "deis_datos_abiertos": false,
-      "snic_suicidios": false
+      "snic_suicidios": true
     },
     "alertas_nuevos_datos": []
   },

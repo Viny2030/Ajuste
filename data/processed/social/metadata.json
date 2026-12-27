@@ -1,20 +1,20 @@
 {
   "deis_publicaciones": {
     "url": "https://www.argentina.gob.ar/salud/deis/publicaciones",
-    "hash": "33e74f2fddd33ba3e9127ba0b9723cfd014a41682a220dddaf0a178d6e0d22ab",
-    "ultima_revision": "2026-12-15T09:12:50.593661+00:00",
+    "hash": "ddbc9dd697e6f7761f899ce55178f2d91143170ab34050956083aecd11b61987",
+    "ultima_revision": "2026-12-27T21:20:59.223619+00:00",
     "cambio_detectado": true
   },
   "deis_datos_abiertos": {
     "url": "https://datos.salud.gob.ar/dataset/tasa-de-mortalidad-infantil",
     "hash": null,
-    "ultima_revision": "2026-12-15T09:12:51.355652+00:00",
+    "ultima_revision": "2026-12-27T21:20:59.990858+00:00",
     "cambio_detectado": false
   },
   "snic_suicidios": {
     "url": "https://www.argentina.gob.ar/seguridad/estadisticascriminales",
-    "hash": null,
-    "ultima_revision": "2026-12-15T09:12:53.072519+00:00",
-    "cambio_detectado": false
+    "hash": "0f88622420ffc58bec036246a5906f88828a53517b2f27e9b249ab42f676472f",
+    "ultima_revision": "2026-12-27T21:21:01.503280+00:00",
+    "cambio_detectado": true
   }
 }
