@@ -6,7 +6,7 @@
     "proxima_revision": "Anuario DEIS 2025 / SNIC 2025 (sin fecha de publicación)",
     "fuentes": {
       "deis": "https://www.argentina.gob.ar/salud/deis/publicaciones",
-      "snic": "https://www.argentina.gob.ar/seguridad/estadisticascriminales/datos"
+      "snic": "https://www.argentina.gob.ar/seguridad/estadisticascriminales"
     },
     "cambios_detectados": {
       "deis_publicaciones": true,
@@ -168,7 +168,7 @@
         "intentos_notificados_2023_2025": 15807,
         "promedio_intentos_diarios": 22,
         "fuente": "SNIC – Informe Ejecutivo 2024, Ministerio de Seguridad",
-        "url_fuente": "https://www.argentina.gob.ar/seguridad/estadisticascriminales/datos"
+        "url_fuente": "https://www.argentina.gob.ar/seguridad/estadisticascriminales"
       },
       "variacion_desde_base": {
         "casos": {

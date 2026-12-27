@@ -857,14 +857,23 @@ function renderRanking(){
   cRI=new Chart(document.getElementById('cR'),{type:'bar',data:{labels:labs,datasets:[{label:'nominal %',data:d.map(x=>+x.variacion_nominal_pct.toFixed(1)),backgroundColor:'rgba(37,99,235,0.85)',borderWidth:1},{label:'real %',data:d.map(x=>+x.variacion_real_pct.toFixed(1)),backgroundColor:d.map(x=>x.variacion_real_pct<0?'rgba(185,28,28,0.90)':'rgba(21,128,61,0.90)'),borderWidth:1}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{afterBody:items=>{const x=d[items[0].dataIndex];return['nominal: '+fmtP(x.variacion_nominal_pct),'real: '+fmtP(x.variacion_real_pct),'licuación: '+x.licuacion_pct.toFixed(1)+'%'].concat(x.revisar_reclasificacion?['⚠ caída nominal de más del 90 %: puede ser eliminación real o traslado del gasto a otro programa o inciso']:[]);}}}},scales:{x:{ticks:{callback:v=>v+'%',font:{size:11}},grid:{color:'#f0f0ea'}},y:{ticks:{font:{size:11}},grid:{display:false}}}}});
 }
 
+// Un valor muchas veces mayor que el resto aplasta las demás barras: se recorta
+// la barra, se avisa en la etiqueta y el valor real queda en el recuadro emergente.
+function barrasInciso(id,labs,vals,colores){
+  const orden=vals.map(Math.abs).sort((a,b)=>b-a);
+  const tope=orden.length>1&&orden[0]>orden[1]*5?Math.ceil(orden[1]*1.5/50)*50:Infinity;
+  const real=v=>(v>0?'+':'')+v.toLocaleString('es-AR')+'%';
+  const etiquetas=labs.map((l,i)=>Math.abs(vals[i])>tope?[l,'fuera de escala: '+real(vals[i])]:l);
+  return new Chart(document.getElementById(id),{type:'bar',data:{labels:etiquetas,datasets:[{data:vals.map(v=>Math.max(-tope,Math.min(tope,v))),backgroundColor:colores,borderWidth:1}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>real(vals[c.dataIndex])}}},scales:{x:{ticks:{font:{size:10},maxRotation:35}},y:{ticks:{callback:v=>v+'%',font:{size:11}}}}}});
+}
 function renderInciso(){
   const labs=I.map(d=>d.inciso_id+' – '+(d.inciso_desc||'').slice(0,20));
   const vr=I.map(d=>+d.variacion_real_pct.toFixed(1));
   const lic=I.map(d=>+((d.variacion_nominal_pct||0)-(d.variacion_real_pct||0)).toFixed(1));
   if(cII)cII.destroy();
-  cII=new Chart(document.getElementById('cI'),{type:'bar',data:{labels:labs,datasets:[{data:vr,backgroundColor:vr.map(v=>v<0?'rgba(185,28,28,0.90)':'rgba(21,128,61,0.90)'),borderWidth:1}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:10},maxRotation:35}},y:{ticks:{callback:v=>v+'%',font:{size:11}}}}}});
+  cII=barrasInciso('cI',labs,vr,vr.map(v=>v<0?'rgba(185,28,28,0.90)':'rgba(21,128,61,0.90)'));
   if(cLI)cLI.destroy();
-  cLI=new Chart(document.getElementById('cL'),{type:'bar',data:{labels:labs,datasets:[{data:lic,backgroundColor:'rgba(180,83,9,0.6)',borderWidth:1}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:10},maxRotation:35}},y:{ticks:{callback:v=>v+'%',font:{size:11}}}}}});
+  cLI=barrasInciso('cL',labs,lic,'rgba(180,83,9,0.6)');
   document.getElementById('tbl-inciso').innerHTML=I.map(d=>'<div class="tr" style="grid-template-columns:2fr 1fr 1fr 1fr 80px;"><span>'+d.inciso_id+' — '+(d.inciso_desc||'')+'</span><span class="nr">'+fmtM(d.total_base_2023)+'</span><span class="nr">'+fmtM(d.total_vigente)+'</span><span class="nr">'+fmtM(d.total_real_moneda_2023)+'</span><span class="nr '+(d.variacion_real_pct<0?'red':'green')+'">'+d.variacion_real_pct.toFixed(1)+'%</span></div>').join('');
 }
 
