@@ -1012,7 +1012,7 @@ async function init(){
     const nRev=D.filter(d=>d.variacion_real_pct<-50&&d.revisar_reclasificacion).length;
     if(nRev){const el=document.getElementById('kpi-cut50-sub');el.textContent='pérdida real de más de la mitad · '+nRev+' a revisar ⚠';el.title='caída nominal de más del 90 %: puede ser eliminación real o traslado del gasto a otro programa o inciso';el.style.cursor='help';}
     // Año en curso: el crédito y los precios todavía no cerraron (ver /api/v1/status → deflactor.nota_anio_en_curso)
-    if(root.deflactor&&root.deflactor.nota_anio_en_curso){const el=document.getElementById('kpi-avg-sub');el.textContent=el.textContent+' ⓘ';el.title=root.deflactor.nota_anio_en_curso;el.style.cursor='help';}
+    if(root.deflactor&&root.deflactor.nota_anio_en_curso){const el=document.getElementById('kpi-avg-sub');el.append(' ⓘ');el.title=root.deflactor.nota_anio_en_curso;el.style.cursor='help';}
     const jurs=[...new Set(D.map(d=>d.jurisdiccion))].sort();
     ['rjur','djur'].forEach(id=>{const s=document.getElementById(id);jurs.forEach(j=>{const o=document.createElement('option');o.value=j;o.textContent=j.length>45?j.slice(0,45)+'…':j;s.appendChild(o);});});
     renderRanking();renderInciso();renderScatter();renderDetalle();
@@ -1023,5 +1023,6 @@ async function init(){
 init();
 </script>
 <script src="/static/frescura.js" defer></script>
+<script src="/static/i18n.js"></script>
 </body>
 </html>
