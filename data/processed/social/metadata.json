@@ -12,7 +12,7 @@
     "cambio_detectado": false
   },
   "snic_suicidios": {
-    "url": "https://www.argentina.gob.ar/seguridad/estadisticascriminales/datos",
+    "url": "https://www.argentina.gob.ar/seguridad/estadisticascriminales",
     "hash": null,
     "ultima_revision": "2026-12-15T09:12:53.072519+00:00",
     "cambio_detectado": false

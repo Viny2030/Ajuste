@@ -43,7 +43,7 @@ META_FILE = OUT_DIR / "metadata.json"
 SOURCES = {
     "deis_publicaciones" : "https://www.argentina.gob.ar/salud/deis/publicaciones",
     "deis_datos_abiertos": "https://datos.salud.gob.ar/dataset/tasa-de-mortalidad-infantil",
-    "snic_suicidios"     : "https://www.argentina.gob.ar/seguridad/estadisticascriminales/datos",
+    "snic_suicidios"     : "https://www.argentina.gob.ar/seguridad/estadisticascriminales",
 }
 
 # ── Datos base (dic-2023, punto de partida del ajuste) ────────────────────────
@@ -120,7 +120,7 @@ ULTIMO_DATO_CONOCIDO = {
         "intentos_notificados_2023_2025": 15807,
         "promedio_intentos_diarios": 22,
         "fuente": "SNIC – Informe Ejecutivo 2024, Ministerio de Seguridad",
-        "url_fuente": "https://www.argentina.gob.ar/seguridad/estadisticascriminales/datos",
+        "url_fuente": "https://www.argentina.gob.ar/seguridad/estadisticascriminales",
     },
 }
 
@@ -302,7 +302,7 @@ def construir_payload(
             "proxima_revision"       : "Anuario DEIS 2025 / SNIC 2025 (sin fecha de publicación)",
             "fuentes": {
                 "deis": "https://www.argentina.gob.ar/salud/deis/publicaciones",
-                "snic": "https://www.argentina.gob.ar/seguridad/estadisticascriminales/datos",
+                "snic": "https://www.argentina.gob.ar/seguridad/estadisticascriminales",
             },
             "cambios_detectados"     : cambios,
             "alertas_nuevos_datos"   : alerta_nuevos_datos,
